@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Semantic evolution of planning literature</title>
+<meta name="description" content="Interactive river plot (alluvial or Sankey diagram) of how research topics in three urban planning journals evolved from 1992 to 2021. Ten columns of topic bars joined by eleven numbered, coloured rivers. Hover for details, pick a river to follow it, or search for a topic.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14161a);--ink:light-dark(#16181d,#f1f2f4);--mute:light-dark(#555b66,#b0b5bf);--line:light-dark(#d5d8de,#3a3f49);--idle:light-dark(#e6e3dd,#3b3e45);--hot:light-dark(#16181d,#f1f2f4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Source Sans 3","Source Sans Pro",Arial,sans-serif;overflow-x:clip}
+header,.bar,#story,footer{padding-inline:clamp(16px,2vw,32px)}
+header{padding-top:16px}
+h1{font-size:clamp(26px,2.4vw,34px);line-height:1.1;margin:0;font-weight:700;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--mute);max-width:150ch}
+.bar{display:flex;flex-wrap:wrap;gap:6px;padding-block:10px 4px;align-items:center}
+button,input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:36px;padding:4px 10px}
+button{cursor:pointer;font-size:15px;display:flex;align-items:center;gap:7px;text-align:start}
+button i{width:14px;height:14px;border-radius:3px;flex:none}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:2px solid #2f6fde;outline-offset:2px}
+input{width:190px;font-size:16px}
+.sp{margin-inline-start:auto}
+.scroll{overflow-x:auto;padding-inline:clamp(16px,2vw,32px)}
+svg{display:block;width:100%;min-width:1240px}
+svg text{fill:var(--ink);pointer-events:none}
+.p{font-weight:700;font-size:16px}
+.n{cursor:default}.r{cursor:pointer}
+.k,.n,.l{transition:opacity .15s}
+.off{opacity:.13}
+.num{font-weight:700;font-size:13px;text-anchor:middle}svg .num{fill:#14161a}
+#story{min-height:64px;padding-block:8px;max-width:150ch}
+#story b{font-weight:700}
+#tip{position:fixed;z-index:5;pointer-events:none;background:var(--bg);border:1px solid var(--ink);border-radius:6px;padding:8px 11px;max-width:290px;font-size:15px;line-height:1.35;visibility:hidden}
+#tip b{display:block;font-size:16px}#tip span{display:block;color:var(--mute)}
+footer{color:var(--mute);font-size:15px;padding-bottom:28px}
+footer p{max-width:110ch;margin:0 0 10px}a{color:inherit}
+summary{cursor:pointer;min-height:32px}
+table{border-collapse:collapse;color:var(--ink)}td,th{text-align:start;padding:4px 18px 4px 0;border-bottom:1px solid var(--line);vertical-align:top}td:last-child,th:last-child{text-align:end;padding:4px 0;font-variant-numeric:tabular-nums}
+@media(max-width:600px){table{font-size:14px}button,input{min-height:44px}.sp{margin:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1>Semantic evolution of planning literature, 1992–2021</h1>
+<p>Each column shows the topics found in three years of JAPA, JPER and JPL articles. Topics that stay semantically close from one period to the next join into a river.</p></header>
+<div class="bar" id="rivers" role="group" aria-label="Follow a river"></div>
+<div class="scroll"><svg id="v" role="img" aria-label="River plot of planning topics in ten three-year periods. The table below lists every topic."></svg></div>
+<div id="story" aria-live="polite"></div>
+<div class="bar" style="padding-top:0"><input id="find" type="search" placeholder="Find a topic" aria-label="Find a topic"><button id="size" aria-pressed="false">Size bars by number of documents</button></div>
+<footer><p>Interactive version of Figure 1 in Wen, Y., Fang, L., &amp; Hou, J. (2025). Journey of Urban Concepts: Mapping 30-Years of Shifts in the Meanings of Key Topics in Journal of American Planning Association, Journal of Planning Education and Research, and Journal of Planning Literature. <a href="https://doi.org/10.1177/08854122251360799">doi.org/10.1177/08854122251360799</a></p>
+<details><summary>All topics as a table</summary><table><thead><tr><th>Period</th><th>Topic</th><th>River</th><th>Documents</th></tr></thead><tbody id="tb"></tbody></table></details></footer>
+<div id="tip"></div>
+<script>{
+const D={"periods": ["1992–1994", "1995–1997", "1998–2000", "2001–2003", "2004–2006", "2007–2009", "2010–2012", "2013–2015", "2016–2018", "2019–2021"], "nodes": [{"p": 0, "t": "Exurbanization, agglomeration", "n": 29, "r": 1}, {"p": 0, "t": "Housing, migration, racial change", "n": 19, "r": 0}, {"p": 0, "t": "Economic development, racial justice", "n": 51, "r": 2}, {"p": 0, "t": "Ecological planning", "n": 14, "r": 0}, {"p": 0, "t": "Floodplain management", "n": 10, "r": 3}, {"p": 0, "t": "Housing trust, mortgage", "n": 5, "r": 0}, {"p": 0, "t": "Land governance", "n": 11, "r": 4}, {"p": 0, "t": "Urban managerialism", "n": 3, "r": 0}, {"p": 0, "t": "Technology", "n": 6, "r": 5}, {"p": 0, "t": "Planning education", "n": 11, "r": 0}, {"p": 0, "t": "Transactive planning", "n": 25, "r": 6}, {"p": 0, "t": "Postmodern critique", "n": 8, "r": 0}, {"p": 1, "t": "Mental health, violence", "n": 4, "r": 0}, {"p": 1, "t": "Urban form, travel behavior", "n": 22, "r": 1}, {"p": 1, "t": "Economic development, farmland/historic preservation", "n": 58, "r": 2}, {"p": 1, "t": "Automobile commuting, parking", "n": 3, "r": 0}, {"p": 1, "t": "Zoning", "n": 12, "r": 3}, {"p": 1, "t": "Decentralization", "n": 4, "r": 0}, {"p": 1, "t": "Regional planning, interjurisdictional cooperation", "n": 15, "r": 4}, {"p": 1, "t": "Spatial policy", "n": 3, "r": 0}, {"p": 1, "t": "Land suitability analysis", "n": 12, "r": 5}, {"p": 1, "t": "Home rule, law", "n": 5, "r": 0}, {"p": 1, "t": "Pragmatism, postmodernity", "n": 21, "r": 7}, {"p": 1, "t": "Environmental justice, planning process", "n": 42, "r": 6}, {"p": 1, "t": "Pedagogy", "n": 5, "r": 0}, {"p": 1, "t": "Economic development, urban form", "n": 39, "r": 8}, {"p": 2, "t": "Residential development, growth management", "n": 32, "r": 1}, {"p": 2, "t": "Economic development, agglomeration", "n": 48, "r": 2}, {"p": 2, "t": "Spatial planning, land reform", "n": 14, "r": 0}, {"p": 2, "t": "Policy analysis", "n": 4, "r": 0}, {"p": 2, "t": "Community development", "n": 26, "r": 9}, {"p": 2, "t": "Transport planning, social cultural change", "n": 3, "r": 0}, {"p": 2, "t": "Multifamily development, neighborhood planning", "n": 4, "r": 0}, {"p": 2, "t": "Interactive research", "n": 5, "r": 5}, {"p": 2, "t": "Economic/gender inequality", "n": 9, "r": 0}, {"p": 2, "t": "Communicative planning", "n": 42, "r": 7}, {"p": 2, "t": "Urban renewal", "n": 16, "r": 0}, {"p": 2, "t": "Environmental planning, urban design", "n": 47, "r": 8}, {"p": 3, "t": "Growth management, subsidized housing", "n": 46, "r": 1}, {"p": 3, "t": "Economic development, decentralization", "n": 68, "r": 2}, {"p": 3, "t": "Collaborative planning", "n": 44, "r": 9}, {"p": 3, "t": "Symbolic city, historic landscape", "n": 4, "r": 0}, {"p": 3, "t": "Pedagogy, sustainable development", "n": 54, "r": 8}, {"p": 4, "t": "Comprehensive plan", "n": 3, "r": 0}, {"p": 4, "t": "Urban form, physical activity", "n": 62, "r": 1}, {"p": 4, "t": "Revitalization, urban design", "n": 29, "r": 2}, {"p": 4, "t": "Decentralization", "n": 4, "r": 0}, {"p": 4, "t": "Environmental protection, economic development", "n": 44, "r": 9}, {"p": 4, "t": "Land planning, green urbanism", "n": 6, "r": 0}, {"p": 4, "t": "Transdisciplinarity", "n": 8, "r": 0}, {"p": 4, "t": "Globalization", "n": 11, "r": 10}, {"p": 4, "t": "Postmodernism", "n": 3, "r": 0}, {"p": 4, "t": "Communicative planning", "n": 7, "r": 0}, {"p": 4, "t": "Social justice", "n": 12, "r": 0}, {"p": 4, "t": "Parking, carpool, transit", "n": 6, "r": 0}, {"p": 4, "t": "Community reinvestment, bioregionalism", "n": 69, "r": 8}, {"p": 5, "t": "Smart growth, affordable housing", "n": 118, "r": 1}, {"p": 5, "t": "Land regularization", "n": 13, "r": 0}, {"p": 5, "t": "Urban revitalization", "n": 21, "r": 10}, {"p": 5, "t": "Economic development, immigration", "n": 184, "r": 8}, {"p": 6, "t": "Housing policy", "n": 14, "r": 0}, {"p": 6, "t": "Physical activity, transit", "n": 42, "r": 1}, {"p": 6, "t": "Post-eviction resettlement", "n": 3, "r": 0}, {"p": 6, "t": "Hazard mitigation", "n": 27, "r": 11}, {"p": 6, "t": "Planning scholarship", "n": 5, "r": 0}, {"p": 6, "t": "Plan infrastructure", "n": 4, "r": 0}, {"p": 6, "t": "Pedagogy, planning education", "n": 17, "r": 0}, {"p": 6, "t": "Economic development, sprawl", "n": 176, "r": 8}, {"p": 6, "t": "Megaproject planning", "n": 4, "r": 0}, {"p": 6, "t": "Urban design", "n": 69, "r": 0}, {"p": 6, "t": "Food", "n": 4, "r": 0}, {"p": 7, "t": "Growth management, affordable housing", "n": 66, "r": 1}, {"p": 7, "t": "Suburban redevelopment, infill development", "n": 3, "r": 0}, {"p": 7, "t": "Participation, recovery", "n": 65, "r": 11}, {"p": 7, "t": "Blue urbanism", "n": 16, "r": 0}, {"p": 7, "t": "Urban design, economic development", "n": 246, "r": 8}, {"p": 8, "t": "Housing, neighborhood change", "n": 85, "r": 1}, {"p": 8, "t": "Equity planning, planning process", "n": 33, "r": 11}, {"p": 8, "t": "Pedagogy", "n": 4, "r": 0}, {"p": 8, "t": "Preservation, heritage", "n": 10, "r": 0}, {"p": 8, "t": "Transport planning, economic development", "n": 217, "r": 8}, {"p": 9, "t": "Shared mobility, urban form", "n": 135, "r": 1}, {"p": 9, "t": "Colonialism, political economy", "n": 3, "r": 0}, {"p": 9, "t": "Sociomateriality", "n": 3, "r": 0}, {"p": 9, "t": "Disruptive urbanism", "n": 4, "r": 0}, {"p": 9, "t": "Land suitability, transport", "n": 12, "r": 0}, {"p": 9, "t": "Spatial planning", "n": 31, "r": 0}, {"p": 9, "t": "Critical pragmatism", "n": 130, "r": 0}, {"p": 9, "t": "Resilience, community development", "n": 97, "r": 11}, {"p": 9, "t": "Neighborhood development, inclusivity", "n": 17, "r": 0}, {"p": 9, "t": "Housing inequality, immigrant entrepreneurship", "n": 34, "r": 0}, {"p": 9, "t": "Exclusionary zoning, white supremacy", "n": 151, "r": 8}], "links": [{"a": 0, "b": 13, "s": 0.979}, {"a": 2, "b": 14, "s": 0.984}, {"a": 4, "b": 16, "s": 0.972}, {"a": 6, "b": 18, "s": 0.978}, {"a": 8, "b": 20, "s": 0.975}, {"a": 10, "b": 23, "s": 0.977}, {"a": 13, "b": 26, "s": 0.976}, {"a": 14, "b": 27, "s": 0.977}, {"a": 20, "b": 33, "s": 0.974}, {"a": 22, "b": 35, "s": 0.98}, {"a": 25, "b": 37, "s": 0.983}, {"a": 26, "b": 38, "s": 0.982}, {"a": 27, "b": 39, "s": 0.977}, {"a": 30, "b": 40, "s": 0.976}, {"a": 37, "b": 42, "s": 0.983}, {"a": 38, "b": 44, "s": 0.982}, {"a": 39, "b": 45, "s": 0.982}, {"a": 40, "b": 47, "s": 0.98}, {"a": 42, "b": 55, "s": 0.984}, {"a": 44, "b": 56, "s": 0.981}, {"a": 50, "b": 58, "s": 0.979}, {"a": 55, "b": 59, "s": 0.986}, {"a": 56, "b": 61, "s": 0.977}, {"a": 59, "b": 67, "s": 0.985}, {"a": 61, "b": 71, "s": 0.982}, {"a": 63, "b": 73, "s": 0.974}, {"a": 67, "b": 75, "s": 0.983}, {"a": 71, "b": 76, "s": 0.982}, {"a": 73, "b": 77, "s": 0.978}, {"a": 75, "b": 80, "s": 0.985}, {"a": 76, "b": 81, "s": 0.979}, {"a": 77, "b": 88, "s": 0.979}, {"a": 80, "b": 91, "s": 0.978}]};
+// number: [name, colour (from the published figure), description]
+const R={
+1:['Urban form and housing','#d07b79','The only river that runs through all ten periods. In the 1990s it centers on urban form, growth management and travel behavior. In the 2000s it turns to housing affordability and physical activity, and after 2010 to neighborhood change and shared mobility.'],
+2:['Economic development: social','#ffb193','Follows the social side of economic development, from racial justice through farmland and historic preservation, agglomeration and decentralization to urban revitalization. It fades around 2006, when many of its themes continue in River 8.'],
+3:['Floodplains and zoning','#45d3dc','Floodplain management in 1992–1994 connects to zoning in 1995–1997.'],
+4:['Land governance','#ea718a','Land governance in 1992–1994 connects to regional planning and interjurisdictional cooperation in 1995–1997.'],
+5:['Technology','#9a70b8','Technology enters planning analysis in the early 1990s, is absorbed into land suitability analysis, and then broadens into interactive research that engages stakeholders.'],
+6:['Transactive planning','#a8b0bd','Transactive planning in 1992–1994 connects to environmental justice and the planning process in 1995–1997.'],
+7:['Communicative planning','#f7dc55','Pragmatism and postmodernity in 1995–1997 connect to communicative planning in 1998–2000.'],
+8:['Economic development: physical','#8da5ee','Follows the physical, spatial and environmental side of economic development. It starts with urban form, moves toward sustainability and community reinvestment, and by 2019–2021 reaches exclusionary zoning and racial disparities.'],
+9:['Community and collaboration','#d4b76d','Community development leads to collaborative planning, then to environmental protection and economic development.'],
+10:['Globalization','#b86dba','Globalization in 2004–2006 connects to urban revitalization in 2007–2009.'],
+11:['Hazards and resilience','#5fb0b0','A recent river, from 2010 to 2021. It begins with hazard mitigation and climate adaptation, then takes in equity and community engagement as part of long-term resilience.']};
+const $=i=>document.getElementById(i),svg=$('v'),tip=$('tip'),N=D.nodes,BW=22;
+const cols=D.periods.map((_,p)=>N.filter(n=>n.p===p));
+cols.forEach(c=>{const s=c.reduce((a,n)=>a+n.n,0);c.forEach(n=>n.share=n.n/s)});
+let sel=0,q='',sized=false;
+const ctx=document.createElement('canvas').getContext('2d');
+const wrap=(t,w,f)=>{ctx.font=`600 ${f}px "Source Sans 3","Source Sans Pro",Arial,sans-serif`;const o=[];let l='';for(const x of t.split(' ')){const m=l?l+' '+x:x;if(l&&ctx.measureText(m).width>w){o.push(l);l=x}else l=m}o.push(l);return o};
+const range=r=>{const m=N.filter(n=>n.r===r);return D.periods[m[0].p].slice(0,4)+'–'+D.periods[m.at(-1).p].slice(5)};
+$('rivers').innerHTML=Object.entries(R).map(([k,r])=>`<button data-r="${k}" aria-pressed="false"><i style="background:${r[1]}"></i>${k}. ${r[0]}</button>`).join('');
+$('tb').innerHTML=N.map(n=>`<tr><td>${D.periods[n.p]}</td><td>${n.t}</td><td>${n.r||'None'}</td><td>${n.n}</td></tr>`).join('');
+function draw(){
+ const W=Math.max(1240,svg.clientWidth),top=30,H=Math.max(630,innerHeight-svg.getBoundingClientRect().top-scrollY-90),right=128,step=(W-right-BW)/9,lw=step-BW-9;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+ cols.forEach((c,p)=>{const g=c.length>5?4:10,h=H-top-4-g*(c.length-1);let y=top;c.forEach(n=>{n.x=p*step;n.y=y;n.h=h*(sized?n.share:1/c.length);y+=n.h+g})});
+ let s=D.periods.map((t,p)=>`<text class="p" x="${p*step}" y="18">${t}</text>`).join('');
+ D.links.forEach((l,i)=>{const a=N[l.a],b=N[l.b],x=a.x+BW,m=(x+b.x)/2;s+=`<path class="k r" data-l="${i}" data-r="${a.r}" fill="${R[a.r][1]}" fill-opacity=".5" d="M${x},${a.y}C${m},${a.y} ${m},${b.y} ${b.x},${b.y}V${b.y+b.h}C${m},${b.y+b.h} ${m},${a.y+a.h} ${x},${a.y+a.h}Z"/>`});
+ N.forEach((n,i)=>{s+=`<g class="n ${n.r?'r':''}" data-n="${i}" data-r="${n.r}"><rect x="${n.x}" y="${n.y}" width="${BW}" height="${Math.max(n.h,1.5)}" fill="${n.r?R[n.r][1]:'var(--idle)'}"/><rect x="${n.x-3}" y="${n.y}" width="${BW+lw}" height="${Math.max(n.h,4)}" fill="transparent"/>${n.r&&n.h>15?`<text class="num" x="${n.x+BW/2}" y="${n.y+n.h/2+4.5}">${n.r}</text>`:''}</g>`;
+  let f=14,ls;for(;f>=11;f--){ls=wrap(n.t,lw,f);if(ls.length*f*1.08<=n.h+3)break}
+  if(f<11){if(sized)return;f=11}const lh=f*1.08,y0=n.y+n.h/2-(ls.length-1)*lh/2+f*.34;
+  s+=`<text class="l" data-n="${i}" data-r="${n.r}" font-size="${f}" font-weight="600">${ls.map((t,j)=>`<tspan x="${n.x+BW+6}" y="${y0+j*lh}">${t}</tspan>`).join('')}</text>`});
+ svg.innerHTML=s;paint()}
+function paint(hov=0){
+ const r=hov||sel,k=q.trim().toLowerCase();
+ svg.querySelectorAll('[data-r]').forEach(e=>{let on=!r||+e.dataset.r===r;if(k&&!hov){on=e.dataset.n!==undefined?N[e.dataset.n].t.toLowerCase().includes(k):false}e.classList.toggle('off',!on)});
+ document.querySelectorAll('#rivers button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===sel));
+ const m=k?N.filter(n=>n.t.toLowerCase().includes(k)).length:0;
+ $('story').textContent='';const b=document.createElement('b');
+ if(k){$('story').textContent=m?`${m} matching ${m===1?'topic':'topics'}.`:'No topic matches that word.'}
+ else if(sel){b.textContent=`River ${sel}, ${range(sel)}. `;$('story').append(b,R[sel][2])}
+ else $('story').textContent='Select a river to follow it across the decades. Grey bars are topics with no strong link to the periods next to them.'}
+function pick(r){sel=r;q=$('find').value='';paint();const h=r?'#river-'+r:'';if(location.hash!==h)location.hash=h}
+const fromHash=()=>{const m=/^#river-(\d+)$/.exec(location.hash);sel=m&&R[m[1]]?+m[1]:0;paint()};
+$('rivers').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.r===sel?0:+b.dataset.r)};
+svg.onclick=e=>{const g=e.target.closest('.r');pick(g&&+g.dataset.r!==sel?+g.dataset.r:0)};
+$('find').oninput=e=>{q=e.target.value;sel=0;paint()};
+$('size').onclick=()=>{sized=!sized;$('size').setAttribute('aria-pressed',sized);draw()};
+let last=null;
+svg.onpointermove=e=>{const g=e.target.closest('[data-r]');if(g!==last){last=g;paint(g&&!sel&&!q?+g.dataset.r:0)}
+ if(!g){tip.style.visibility='hidden';return}
+ if(g.dataset.l!==undefined){const l=D.links[g.dataset.l];tip.innerHTML=`<b>${N[l.a].t} → ${N[l.b].t}</b><span>River ${g.dataset.r}: ${R[g.dataset.r][0]}</span><span>Cosine similarity ${l.s.toFixed(3)}</span>`}
+ else{const n=N[g.dataset.n];tip.innerHTML=`<b>${n.t}</b><span>${D.periods[n.p]}</span><span>${n.n} documents, ${n.share<.01?'under 1':Math.round(n.share*100)}% of this period's classified documents</span><span>${n.r?`River ${n.r}: ${R[n.r][0]}`:'Not part of a river'}</span>`}
+ const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(e.clientX+16,innerWidth-w-8))+'px';tip.style.top=(e.clientY+h+24>innerHeight?e.clientY-h-12:e.clientY+16)+'px';tip.style.visibility='visible'};
+svg.onpointerleave=()=>{tip.style.visibility='hidden';last=null;paint()};
+addEventListener('keydown',e=>{if(e.key==='Escape')pick(0)});
+addEventListener('hashchange',fromHash);
+let pw=0;const ro=new ResizeObserver(()=>{if(svg.clientWidth!==pw){pw=svg.clientWidth;draw()}});ro.observe(svg);
+addEventListener('resize',draw);document.fonts?.ready.then(draw);draw();fromHash();
+}</script></body></html>
